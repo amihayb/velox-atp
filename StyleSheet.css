@@ -1,0 +1,776 @@
+:root {
+  --color-app-bg: #f7faff;
+  --color-panel-bg: #f7faff;
+  --color-nav-bg: #ebf0f8;
+  --color-btn-default: #f7faff;
+  --color-btn-active: #c9dbf9;
+  --color-btn-hover: #e8f4fd;
+  --color-btn-hover-deep: #b8cff7;
+  --color-btn-action: #8b9dc3;
+  --color-btn-action-hover: #6d7fa3;
+  --color-text-primary: #344563;
+  --color-text-active: #202124;
+  --color-text-muted: #6c757d;
+  --color-input-bg: #f9f9f9;
+  --color-border: #ccc;
+  --color-toggle-off: #ccc;
+  --color-toggle-on: #8b9dc3;
+  --color-toggle-thumb: white;
+  --color-modal-bg: white;
+  --color-table-header-bg: #f7faff;
+}
+
+[data-theme="dark"] {
+  --color-app-bg: #0e1520;
+  --color-panel-bg: #131d2e;
+  --color-nav-bg: #1a2535;
+  --color-btn-default: #1e2d44;
+  --color-btn-active: #2c4168;
+  --color-btn-hover: #354d7a;
+  --color-btn-hover-deep: #354d7a;
+  --color-btn-action: #4a6fa5;
+  --color-btn-action-hover: #3a5a8c;
+  --color-text-primary: #c8d8f0;
+  --color-text-active: #e0eeff;
+  --color-text-muted: #5c6e8a;
+  --color-input-bg: #0e1520;
+  --color-border: #1e2d44;
+  --color-toggle-off: #2a3a54;
+  --color-toggle-on: #4a6fa5;
+  --color-toggle-thumb: #0e1520;
+  --color-modal-bg: #131d2e;
+  --color-table-header-bg: #1e2d44;
+}
+
+body {
+  font-family: "Lato", sans-serif;
+  margin-top: 0;
+  padding-top: 40px;
+  background-color: var(--color-app-bg);
+  color: var(--color-text-primary);
+}
+
+h1 {
+  font-size: 1.5em;
+}
+
+#file-selector {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+span {
+  position: relative;
+}
+
+.button {
+  background-color: var(--color-btn-default);
+  border: none;
+  color: var(--color-text-primary);
+  padding: 20px;
+  text-align: left;
+  text-decoration: none;
+  display: inline-block;
+  font-size: 16px;
+  margin: 10px 10px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.button:hover {
+  background-color: var(--color-btn-hover);
+}
+
+.button.active {
+  background-color: var(--color-btn-active);
+  color: var(--color-text-active);
+}
+
+/* Movement panel layout */
+.movement-panel {
+  width: 350px;
+  position: fixed;
+  top: 0;
+  left: 350px;
+  height: 100vh;
+  max-height: 100vh;
+  color: var(--color-text-primary);
+  background-color: var(--color-panel-bg);
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 100px 20px 20px;
+  z-index: 5;
+  box-shadow: 2px 0 5px rgba(0,0,0,0.5);
+  box-sizing: border-box;
+}
+
+.panel-header {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.panel-header h1 {
+  margin: 0;
+}
+
+.panel-close-btn {
+  position: absolute;
+  right: 0;
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  color: var(--color-text-primary);
+}
+
+.movement-panel h2 {
+  text-align: center;
+}
+
+/* Movement panel buttons styling */
+.movement-panel a.button {
+  background-color: var(--color-btn-active);
+  color: var(--color-text-active);
+  text-decoration: none;
+  display: block;
+  font-size: 16px;
+  padding: 20px;
+  margin: 10px 10px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.movement-panel a.button:hover {
+  background-color: var(--color-btn-hover-deep);
+  color: var(--color-text-active);
+}
+
+.movement-panel a.button.in-progress {
+  background-color: var(--color-btn-hover-deep);
+  color: #3276a0;
+  cursor: not-allowed;
+  pointer-events: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.movement-panel a.button.in-progress::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  width: var(--progress, 0%);
+  background: #3276a0;
+  border-radius: 0 2px 2px 0;
+  transition: width 0.4s ease;
+}
+
+.movement-panel a.button.in-progress:hover {
+  background-color: var(--color-btn-hover-deep);
+}
+
+[data-theme="dark"] .movement-panel a.button.in-progress {
+  color: #64d7d6;
+}
+
+[data-theme="dark"] .movement-panel a.button.in-progress::after {
+  background: #64d7d6;
+}
+
+.toggle-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 15px;
+  margin-bottom: 0px;
+}
+
+.toggle-label {
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.toggle-input {
+  display: none;
+}
+
+.toggle-slider {
+  position: relative;
+  width: 50px;
+  height: 25px;
+  background-color: var(--color-toggle-off);
+  border-radius: 25px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  width: 21px;
+  height: 21px;
+  background-color: var(--color-toggle-thumb);
+  border-radius: 50%;
+  top: 2px;
+  left: 2px;
+  transition: transform 0.3s;
+}
+
+.toggle-input:checked + .toggle-slider {
+  background-color: var(--color-toggle-on);
+}
+
+.toggle-input:checked + .toggle-slider::before {
+  transform: translateX(25px);
+}
+
+.target-control {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 15px;
+  gap: 10px;
+  font-weight: bold;
+}
+
+.target-control input {
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background-color: var(--color-input-bg);
+  color: var(--color-text-primary);
+  width: 60px;
+  text-align: center;
+}
+
+.target-control button {
+  padding: 8px 12px;
+  background-color: var(--color-btn-action);
+  color: var(--color-text-active);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  min-width: 70px;
+}
+
+.target-control button:hover {
+  background-color: var(--color-btn-action-hover);
+}
+
+.headImg {
+  padding: 6px 20px;
+  width: 230px;
+}
+
+.image {
+  width: 100%;
+  max-width: 540px;
+}
+
+.topnav {
+  width: 100%;
+  left: 0;
+  top: 0;
+  position: fixed;
+  background-color: var(--color-nav-bg);
+  display: flex;
+  align-items: center;
+  color: var(--color-text-primary);
+  overflow: hidden;
+  z-index: 10;
+  box-shadow: 2px 0 5px rgba(0,0,0,0.5);
+}
+
+.topnav a, .topnav span, .topnav custom-file-upload {
+  float: left;
+  color: var(--color-text-primary);
+  text-align: center;
+  padding: 14px 16px;
+  text-decoration: none;
+  font-size: 24px;
+  cursor: pointer;
+  border-radius: 12px;
+}
+
+.topnav img {
+  cursor: pointer;
+}
+
+.glimpse-icon {
+  height: 24px;
+  width: 24px;
+  vertical-align: middle;
+  display: block;
+  /* Light theme: normalize to black → warm sepia → rotate to #344563 */
+  filter: brightness(0) saturate(100%) invert(30%) sepia(100%) hue-rotate(179deg) saturate(180%) brightness(82%);
+}
+
+[data-theme="dark"] .glimpse-icon {
+  /* Dark theme: normalize to black → warm sepia → rotate to #c8d8f0 */
+  filter: brightness(0) saturate(100%) invert(84%) sepia(100%) hue-rotate(155deg) saturate(60%) brightness(96%);
+}
+
+#theme-toggle-btn {
+  background: none;
+  border: none;
+  color: var(--color-text-primary);
+  padding: 14px 16px;
+  font-size: 24px;
+  cursor: pointer;
+  border-radius: 12px;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+#theme-toggle-btn:hover {
+  background-color: var(--color-btn-active);
+  color: var(--color-text-active);
+}
+
+#theme-icon {
+  display: block;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+#theme-toggle-btn:active #theme-icon {
+  opacity: 0.6;
+  transform: rotate(30deg);
+}
+
+#LogoBlau {
+  margin-left: auto;
+  margin-right: 20px;
+}
+
+.topnav a:hover, span:hover {
+  background-color: var(--color-btn-active);
+  color: var(--color-text-active);
+}
+
+.topnav input {
+  text-align: left;
+  width: 70%;
+  font-size: 17px;
+}
+
+.connection-stop-sign {
+  display: none;
+  height: 108px;
+  width: 108px;
+  padding: 0;
+  pointer-events: none;
+  margin: 0 auto 10px;
+}
+
+.connection-stop-sign.connected {
+  display: block;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+#drop-zone {
+  position: relative;
+}
+
+.sidenav {
+  width: 350px;
+  position: fixed;
+  z-index: 1;
+  top: 60px;
+  left: 0;
+  height: calc(100vh - 60px);
+  max-height: calc(100vh - 60px);
+  color: var(--color-text-primary);
+  background-color: var(--color-panel-bg);
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-top: 16px;
+  padding-bottom: 20px;
+  z-index: 5;
+  box-shadow: 2px 0 5px rgba(0,0,0,0.5);
+  box-sizing: border-box;
+}
+
+.sidenav a {
+  padding: 6px 6px 6px 6px;
+  text-decoration: none;
+  font-size: 25px;
+  color: var(--color-text-primary);
+  display: block;
+}
+
+.sidenav a:hover {
+  background-color: var(--color-btn-active);
+  color: var(--color-text-active);
+}
+
+.sidenav h1 {
+  text-align: center;
+}
+
+.sidenav h2 {
+  text-align: center;
+}
+
+.sidenav select {
+  width: 77%;
+}
+
+.checkboxesPlace {
+  max-height: 80%;
+  position: relative;
+  overflow-y: auto;
+}
+
+.pale {
+  transition: background-color 0.3s ease;
+  background-color: rgba(0, 0, 0, 0.1);
+  opacity: 0.5;
+}
+
+#explenation_text {
+  top: 100;
+  margin-left: 370px;
+  margin-top: 40px;
+  font-size: 18px;
+  padding: 0px 10px;
+  line-height: 27px
+}
+
+.explenation_text {
+  margin-top: 500px;
+  padding: 20px;
+  margin-left: 250px;
+}
+
+.plot-area {
+  margin-left: 370px;
+  font-size: 28px;
+  padding: 0px 0px;
+}
+
+@media screen and (max-height: 750px) {
+  .sidenav {padding-top: 15px;}
+  .sidenav a {font-size: 18px;}
+}
+
+/* The Plotly table */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+}
+
+td {
+  border: none;
+  padding: 0px;
+  width: 50%;
+  height: 30px;
+}
+
+.plot-container {
+  width: 100%;
+  height: 350px;
+}
+
+/* The results Table */
+#resultsTable {
+  margin-top: 60px;
+}
+
+#resultsTable th, #resultsTable td {
+  border: 1px solid var(--color-border);
+  padding: 8px;
+  font-size: 12px;
+}
+
+#resultsTable th {
+  background-color: var(--color-table-header-bg);
+  color: var(--color-text-primary);
+}
+
+#resultsTable, th, td {
+  width: auto;
+  height: auto;
+  white-space: nowrap;
+}
+
+/* Parameter Table Styles */
+.parameter-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.param-header {
+  text-align: left;
+  padding: 5px;
+  border-bottom: 1px solid var(--color-border);
+  width: 120px;
+  font-size: 14px;
+  font-weight: normal;
+}
+
+.axis-header {
+  text-align: center;
+  padding: 5px;
+  border-bottom: 1px solid var(--color-border);
+  width: 50px;
+  font-size: 14px;
+  font-weight: normal;
+}
+
+.param-label {
+  padding: 5px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.param-input-cell {
+  padding: 5px;
+  text-align: center;
+}
+
+.parameter-table .param-input {
+  width: 40px !important;
+  text-align: center !important;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background-color: var(--color-input-bg);
+  color: var(--color-text-primary);
+}
+
+/* General input styling for theme support */
+input[type="number"],
+input[type="text"] {
+  color: var(--color-text-primary);
+  background-color: var(--color-input-bg);
+  border: 1px solid var(--color-border);
+}
+
+/* Complex scenario submenu modal */
+.scenario-submenu {
+  background-color: var(--color-modal-bg);
+  color: var(--color-text-primary);
+}
+
+.scenario-submenu input {
+  background-color: var(--color-input-bg);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border);
+}
+
+/* ==================== SweetAlert2 Theme Overrides ==================== */
+.swal2-popup {
+  background-color: var(--color-modal-bg) !important;
+  color: var(--color-text-primary) !important;
+}
+
+.swal2-title {
+  color: var(--color-text-primary) !important;
+}
+
+.swal2-html-container {
+  color: var(--color-text-muted) !important;
+}
+
+.swal2-confirm {
+  background-color: var(--color-btn-action) !important;
+  color: #fff !important;
+}
+
+.swal2-confirm:hover {
+  background-color: var(--color-btn-action-hover) !important;
+}
+
+.swal2-cancel {
+  background-color: var(--color-border) !important;
+  color: var(--color-text-primary) !important;
+}
+
+[data-theme="dark"] .swal2-cancel {
+  background-color: #2a3a54 !important;
+  color: var(--color-text-active) !important;
+}
+
+.swal2-icon {
+  border-color: var(--color-btn-action) !important;
+  color: var(--color-btn-action) !important;
+}
+
+/* ==================== View Telemetry Panel ====================  */
+
+.vt-meta-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 10px 0 6px;
+}
+
+.vt-meta-label {
+  font-size: 12px;
+  font-weight: bold;
+  color: var(--color-text-muted);
+  margin-top: 6px;
+}
+
+.vt-meta-input,
+.vt-meta-textarea {
+  width: 100%;
+  padding: 5px 8px;
+  font-size: 13px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-input-bg, var(--color-bg-secondary));
+  color: var(--color-text);
+  box-sizing: border-box;
+}
+
+.vt-meta-textarea {
+  height: 60px;
+  resize: vertical;
+}
+
+.vt-test-section {
+  margin: 4px 0 14px;
+}
+
+.movement-panel hr {
+  border: none;
+  border-top: 1px solid var(--color-border);
+  margin: 4px 0;
+}
+
+.vt-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Shared style for the folder and chart icon buttons */
+.vt-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background-color: var(--color-btn-active);
+  color: var(--color-text-active);
+  font-size: 15px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.vt-icon-btn:hover {
+  background-color: var(--color-btn-hover-deep);
+  color: var(--color-text-active);
+}
+
+.vt-filename-label {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+/* "Show Results" icon is dimmed until a file is chosen */
+.vt-show-btn.vt-disabled {
+  opacity: 0.25;
+  pointer-events: none;
+}
+
+/* Print to PDF button — action colour */
+.vt-print-btn {
+  display: block;
+  width: fit-content;
+  min-width: 160px;
+  text-align: center;
+  background-color: var(--color-btn-action) !important;
+  color: #fff !important;
+  border-radius: 8px;
+  margin: 4px auto;
+  padding: 6px 24px;
+}
+
+.vt-print-btn:hover {
+  background-color: var(--color-btn-action-hover) !important;
+}
+
+/* ==================== Scrollbars ====================  */
+/*
+ * Style all scrollable areas (sidebar, panels, body) to match the app theme.
+ * The ::-webkit-scrollbar rules cover Chrome/Edge.
+ * The scrollbar-* properties cover Firefox.
+ */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-btn-active) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--color-btn-active);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-btn-hover-deep);
+}
+
+/* ==================== Print Media ====================  */
+/*
+ * Ctrl+P / browser print on a single-result view.
+ * The full ATP report uses a separate clean window (see printAtpReport in atpTests.js)
+ * and therefore does not need any special rules here.
+ */
+
+@media print {
+  /* Hide the app chrome */
+  #topnav,
+  #sidenav,
+  .movement-panel {
+    display: none !important;
+  }
+
+  body {
+    padding-top: 0;
+    background: white !important;
+    color: black !important;
+  }
+
+  /* Remove sidebar offset so the plot + results table fill the page */
+  #drop-zone {
+    margin-left: 0 !important;
+  }
+
+  /* Hide the drag-and-drop welcome prompt */
+  #explenation_text {
+    display: none !important;
+  }
+}

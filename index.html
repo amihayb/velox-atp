@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Velox ATP - Acceptance Test Procedure tool. Connect to device, control movement, and view ATP test results.">
+  <title>Velox ATP</title>
+
+  <!-- Open Graph / Social Media -->
+  <meta property="og:title" content="Velox ATP" />
+  <meta property="og:description" content="Velox ATP - Acceptance Test Procedure tool for viewing and analyzing test results." />
+  <meta property="og:image" content="images/logo-title-1200x630.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:type" content="website" />
+      
+  <!-- Stylesheets -->
+  <link href="StyleSheet.css" rel="stylesheet">
+  <link rel="stylesheet" href="vendor/font-awesome.min.css">
+  
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1a2535">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="VeloxATP">
+
+  <!-- Favicon -->
+  <link rel="apple-touch-icon" sizes="180x180" href="images/logo-180x180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="images/logo-192x192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="images/logo-512x512.png">
+  
+  <!-- Early theme init: apply saved theme before render to avoid flash -->
+  <script>
+    (function () {
+      var theme = localStorage.getItem('gimbal-theme') || 'dark';
+      if (theme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+
+  <!-- Scripts -->
+  <script src="vendor/regression.min.js"></script>
+  <script src="vendor/sweetalert2@11.js"></script>
+  <script src="vendor/plotly-latest.min.js"></script>
+</head>
+
+<body>
+  <div class="topnav" id="topnav">
+    <img src="images/nanomotion-logo.png" alt="Nanomotion logo" id="nanomotionLogo" onclick="playTune()" class="headImg">
+    <span><i class="fa fa-folder-open" title="Open File"></i>
+      <input id="file-selector" type="file" />
+    </span>
+    <a id="recordButton" onclick="recordData()" title="Record Data"><i class="fa fa-circle"></i></a>
+    <a id="glimpseButton" href="https://amihayb.github.io/Glimpse/" target="_blank" rel="noopener noreferrer" title="Open Glimpse"><img src="images/glimpse-bw-icon.svg" alt="Open Glimpse" class="glimpse-icon"></a>
+    <button id="theme-toggle-btn" onclick="toggleTheme()" title="Toggle dark/light mode"><i class="fa fa-moon-o" id="theme-icon"></i></button>
+    <a onclick="about()" title="About"><i class="fa fa-info-circle"></i></a>
+    <img onclick="about()" height="36" src="images/logo-title.svg" alt="Blau Robotics" id="LogoBlau">
+  </div>
+  <div class="sidenav" id="sidenav">
+    <h1>Motor Control</h1>
+    <div class="toggle-container" title="Connect to the controller">
+      <label class="toggle-label" for="connection-toggle">Connection Status</label>
+      <label class="toggle-container">
+        <input type="checkbox" id="connection-toggle" class="toggle-input" onchange="connectToggle(this)">
+        <span class="toggle-slider"></span>
+      </label>
+    </div><br>
+    <div class="toggle-container" title="Turn motor on and off">
+      <label class="toggle-label" for="motor-toggle">Motor On</label>
+      <label class="toggle-container">
+        <input type="checkbox" id="motor-toggle" class="toggle-input" onchange="motorToggle(this)">
+        <span class="toggle-slider"></span>
+      </label>
+    </div><br>
+    <img id="emergency-stop" class="connection-stop-sign" src="images/StopSign.svg" alt="Connected" title="EMERGENCY STOP!" onclick="stopSignClick()">
+    <div class="target-control" title="System operating mode">
+      <label for="systemModeInput">System Mode</label>
+      <input type="text" id="systemModeInput" value="0" />
+    </div><br>
+    <div class="target-control" title="R1[9] error bit flags (0=OK, 1=error)">
+      <label>Error Bits</label>
+      <div id="errorBitsDisplay" style="font-size: 12px; text-align: center;"></div>
+    </div><br>
+    <div class="target-control" title="Motor status indicators">
+      <table class="parameter-table">
+        <thead>
+          <tr>
+            <th class="param-header">Parameter</th>
+            <th class="axis-header">TR</th>
+            <th class="axis-header">EL</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="param-label">Position [deg]</td>
+            <td class="param-input-cell"><input type="text" id="PositionInputTR" value="0" class="param-input" /></td>
+            <td class="param-input-cell"><input type="text" id="PositionInputEL" value="0" class="param-input" /></td>
+          </tr>
+          <tr>
+            <td class="param-label">Velocity [deg/s]</td>
+            <td class="param-input-cell"><input type="text" id="VelocityInputTR" value="0" class="param-input" /></td>
+            <td class="param-input-cell"><input type="text" id="VelocityInputEL" value="0" class="param-input" /></td>
+          </tr>
+          <tr>
+            <td class="param-label">Current [Amp]</td>
+            <td class="param-input-cell"><input type="text" id="CurrentInputTR" value="0" class="param-input" /></td>
+            <td class="param-input-cell"><input type="text" id="CurrentInputEL" value="0" class="param-input" /></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <br><hr><br>
+    <div class="target-control" title="Movement status">
+      <label>Status</label>
+      <div id="movementStatus" style="font-size: 12px; color: var(--color-text-muted); text-align: center;">Ready for commands</div>
+      <div id="commutationProgressWrap" style="display:none; margin-top:6px;">
+        <div style="background: var(--color-border, #444); border-radius: 4px; height: 8px; overflow: hidden;">
+          <div id="commutationProgressBar" style="height:100%; width:0%; background:#28a745; border-radius:4px; transition: width 0.4s ease;"></div>
+        </div>
+        <div id="commutationProgressLabel" style="font-size:11px; color:var(--color-text-muted); text-align:center; margin-top:2px;">0%</div>
+      </div>
+    </div>
+    <br><hr><br>
+    <div>
+      <a href="#" class="button active" id="movement-control-button" title="Movement control interface" onclick="MovementControl();">Movement Control</a>
+      <a href="#" class="button" title="View ATP test results" onclick="ViewTelemetry();">ATP Results</a>
+    </div>
+  </div>
+  <div id="drop-zone" ondrop="handleDrop(event)" ondragover="handleDragOver(event)"
+    ondragleave="handleDragLeave(event)">
+    <div id="explenation_text">
+      Drag & Drop CSV File Here
+      <br>
+      <picture id="picture_main">
+        <img src="images/velox-day.png" alt="Velox Gimbal" id="veloxImage" style="max-width: 100%; height: auto; width: 1000px;">
+      </picture>
+      <br>
+      <div id="explenation_label">
+        <h2>Velox ATP</h2>
+        <ul>
+          <li>Connect to device and control movement</li>
+          <li>Load ATP test CSV files</li>
+          <li>View test results and charts</li>
+          <li>Print PDF report</li>
+        </ul>
+        <p>Good luck and happy testing!</p>
+      </div>
+    </div>
+    <div id="resultsTable" class="plot-area"></div>
+    <div class="plot-area" id="plot-area">
+      <div id="plot"></div>
+    </div>
+  </div>
+  <audio id="localAudio" preload="auto">
+    <source src="assets/minimal-ping.mp3" type="audio/mpeg">
+    Your browser does not support the audio element.
+  </audio>
+  <script src="js/constants.js"></script>
+  <script src="js/mathUtils.js"></script>
+  <script src="js/uiUtils.js"></script>
+  <script src="js/atpCriteria.js"></script>
+  <script src="js/atpTests.js"></script>
+  <script src="js/panelUI.js"></script>
+  <script src="js/gimbalSerial.js"></script>
+  <script src="js/fileHandling.js"></script>
+  <script src="js/plotting.js"></script>
+  <script src="js/movementControl.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/blauplot-bundle.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js');
+      });
+    }
+  </script>
+</body>
+
+</html>

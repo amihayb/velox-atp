@@ -1,0 +1,17 @@
+# Test result data - not tracked in version control
+ExampleResults/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor/IDE folders
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Node modules (if ever added)
+node_modules/
